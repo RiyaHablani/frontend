@@ -1,0 +1,26 @@
+Method,Name,Error,Occurrences
+
+GET,/partial,CatchResponseError('Partial response failed with status 0'),1
+
+GET,/random-status,CatchResponseError('Unexpected status code: 204'),2
+
+GET,/random-status,CatchResponseError('Unexpected status code: 0'),1
+
+GET,/stream?chunks=14&delay_ms=216&chunk_size=2048,CatchResponseError('Stream failed with status 0'),1
+
+GET,/random-status,CatchResponseError('Unexpected status code: 418'),2
+
+GET,/flaky,HTTPError('503 Server Error: Service Unavailable for url: /flaky'),16
+
+POST,/items,CatchResponseError('Create item failed with status 400'),31
+
+GET,/random-status,CatchResponseError('Unexpected status code: 503'),2
+
+GET,/random-status,CatchResponseError('Unexpected status code: 429'),3
+
+GET,/headers,CatchResponseError('Headers test failed with status 0'),2
+
+GET,/random-status,CatchResponseError('Unexpected status code: 401'),2
+
+GET,/random-status,CatchResponseError('Unexpected status code: 403'),1
+

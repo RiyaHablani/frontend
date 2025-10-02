@@ -1,0 +1,174 @@
+.signup-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #1a1a1a;
+  padding: 20px;
+}
+
+.signup-card {
+  background-color: #2a2a2a;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  width: 400px;
+  text-align: center;
+}
+
+.welcome-text {
+  color: #cccccc;
+  font-size: 24px;
+  font-weight: 300;
+  margin-bottom: 8px;
+}
+
+.signup-title {
+  color: #cccccc;
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.signup-subtitle {
+  color: #cccccc;
+  font-size: 14px;
+  margin-bottom: 32px;
+  font-weight: 300;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  position: relative;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  background-color: #3a3a3a;
+  color: #ffffff;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #4CAF50;
+}
+
+.form-input::placeholder {
+  color: #888;
+}
+
+.password-group {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle:hover {
+  color: #cccccc;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  margin: 8px 0;
+}
+
+.checkbox {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #4CAF50;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checkbox-label {
+  color: #cccccc;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+.register-button {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 8px;
+}
+
+.register-button:hover {
+  background-color: #45a049;
+}
+
+.register-button:active {
+  transform: translateY(1px);
+}
+
+.login-text {
+  color: #cccccc;
+  font-size: 14px;
+  margin-top: 24px;
+  font-weight: 300;
+}
+
+.login-link {
+  color: #2196F3;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 24px;
+    margin: 0 16px;
+    width: calc(100% - 32px);
+    max-width: 400px;
+  }
+  
+  .welcome-text {
+    font-size: 20px;
+  }
+  
+  .signup-title {
+    font-size: 24px;
+  }
+}

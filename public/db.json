@@ -1,0 +1,166 @@
+{
+  "users": [
+    {
+      "username": "smaarek",
+      "email": "stephane.maarek@example.com",
+      "password": "hashed_password"
+    }
+  ],
+  "projects": [
+    {
+      "name": "E-commerce API",
+      "lastRun": "2 hours ago",
+      "runs": 24
+    },
+    {
+      "name": "Payment Gateway",
+      "lastRun": "1 day ago",
+      "runs": 15
+    },
+    {
+      "name": "User Service",
+      "lastRun": "3 days ago",
+      "runs": 31
+    }
+  ],
+  "testRuns": [
+    {
+      "id": 1,
+      "projectName": "E-commerce API",
+      "name": "Automated Tests Run #1",
+      "status": "completed",
+      "date": "3/15/2025, 4:00:00 PM",
+      "duration": "5m 23s"
+    },
+    {
+      "id": 2,
+      "projectName": "E-commerce API",
+      "name": "Automated Tests Run #2",
+      "status": "running",
+      "date": "3/15/2025, 4:30:00 PM",
+      "duration": null
+    },
+    {
+      "id": 3,
+      "projectName": "E-commerce API",
+      "name": "Automated Tests Run #3",
+      "status": "completed",
+      "date": "3/14/2025, 8:50:00 PM",
+      "duration": "45m 12s"
+    },
+    {
+      "id": 4,
+      "projectName": "E-commerce API",
+      "name": "Automated Tests Run #4",
+      "status": "failed",
+      "date": "3/14/2025, 2:45:00 PM",
+      "duration": "2m 45s"
+    },
+    {
+      "id": 5,
+      "projectName": "Payment Gateway",
+      "name": "Payment Tests Run #1",
+      "status": "completed",
+      "date": "3/15/2025, 3:00:00 PM",
+      "duration": "3m 15s"
+    },
+    {
+      "id": 6,
+      "projectName": "Payment Gateway",
+      "name": "Payment Tests Run #2",
+      "status": "running",
+      "date": "3/15/2025, 3:30:00 PM",
+      "duration": null
+    },
+    {
+      "id": 7,
+      "projectName": "User Service",
+      "name": "User Tests Run #1",
+      "status": "completed",
+      "date": "3/15/2025, 2:00:00 PM",
+      "duration": "7m 30s"
+    },
+    {
+      "id": 8,
+      "projectName": "User Service",
+      "name": "User Tests Run #2",
+      "status": "failed",
+      "date": "3/14/2025, 6:00:00 PM",
+      "duration": "1m 20s"
+    }
+  ],
+  "apiEndpoints": [
+    {
+      "id": 1,
+      "method": "POST",
+      "path": "/api/users"
+    },
+    {
+      "id": 2,
+      "method": "GET",
+      "path": "/api/users/{id}"
+    },
+    {
+      "id": 3,
+      "method": "PUT",
+      "path": "/api/users/{id}"
+    },
+    {
+      "id": 4,
+      "method": "DELETE",
+      "path": "/api/users/{id}"
+    },
+    {
+      "id": 5,
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "id": 6,
+      "method": "POST",
+      "path": "/api/auth/register"
+    },
+    {
+      "id": 7,
+      "method": "GET",
+      "path": "/api/products"
+    },
+    {
+      "id": 8,
+      "method": "GET",
+      "path": "/api/orders"
+    },
+    {
+      "id": 9,
+      "method": "PUT",
+      "path": "/api/products/{id}"
+    },
+    {
+      "id": 10,
+      "method": "DELETE",
+      "path": "/api/products/{id}"
+    },
+    {
+      "id": 11,
+      "method": "PATCH",
+      "path": "/api/users/{id}"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": 1,
+      "title": "Response Time Optimization",
+      "description": "Consider implementing caching strategies to reduce average response time by ~30%."
+    },
+    {
+      "id": 2,
+      "title": "Database Connection Pool",
+      "description": "Increase connection pool size to handle peak concurrent users more efficiently."
+    },
+    {
+      "id": 3,
+      "title": "Rate Limiting",
+      "description": "Implement rate limiting on high-traffic endpoints to prevent system overload."
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+.test-run-details-container {
+  min-height: 100vh;
+  width: 100vw;
+  max-width: 100vw;
+  background-color: #0f0f0f;
+  color: #ffffff;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Header Section */
+.test-run-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  border-bottom: 1px solid #333;
+  background-color: #0f0f0f;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-button:hover {
+  background-color: #333;
+}
+
+.test-run-title-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.test-run-title {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+}
+
+.test-run-subtitle {
+  color: #a0a0a0;
+  font-size: 16px;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+  display: flex;
+  padding: 0 40px;
+  border-bottom: 1px solid #333;
+  background-color: #0f0f0f;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  color: #a0a0a0;
+  padding: 16px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-button:hover {
+  color: #ffffff;
+  background-color: #1a1a1a;
+}
+
+.tab-button.active {
+  color: #ffffff;
+  background-color: #1a1a1a;
+  border-bottom-color: #8b5cf6;
+}
+
+/* Main Content */
+.test-run-content {
+  padding: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.content-title {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 24px 0;
+  letter-spacing: -0.3px;
+}
+
+/* Suggestions Content */
+.suggestions-content {
+  width: 100%;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recommendation-card {
+  background-color: #1a1a1a;
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #333;
+  transition: all 0.3s ease;
+}
+
+.recommendation-card:hover {
+  border-color: #444;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+.recommendation-title {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  line-height: 1.2;
+}
+
+.recommendation-description {
+  color: #a0a0a0;
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Loading Container */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.loading-container p {
+  color: #a0a0a0;
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Other Tab Content */
+.summary-content,
+.tests-content,
+.user-flows-content {
+  width: 100%;
+}
+
+.summary-content p,
+.tests-content p,
+.user-flows-content p {
+  color: #a0a0a0;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .test-run-header {
+    padding: 20px;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  
+  .header-left {
+    width: 100%;
+  }
+  
+  .test-run-content {
+    padding: 20px;
+  }
+  
+  .tab-navigation {
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+  
+  .tab-button {
+    padding: 12px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  
+  .test-run-title {
+    font-size: 24px;
+  }
+  
+  .content-title {
+    font-size: 20px;
+  }
+  
+  .recommendation-card {
+    padding: 20px;
+  }
+  
+  .recommendation-title {
+    font-size: 16px;
+  }
+  
+  .recommendation-description {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .test-run-header {
+    padding: 16px;
+  }
+  
+  .test-run-content {
+    padding: 16px;
+  }
+  
+  .tab-navigation {
+    padding: 0 16px;
+  }
+  
+  .test-run-title {
+    font-size: 20px;
+  }
+  
+  .test-run-subtitle {
+    font-size: 14px;
+  }
+  
+  .content-title {
+    font-size: 18px;
+  }
+  
+  .recommendation-card {
+    padding: 16px;
+  }
+}
