@@ -68,7 +68,6 @@ const Dashboard = ({ user, onLogout, onProjectClick }) => {
       <div className="dashboard-header">
         <div className="header-left">
           <h1 className="dashboard-title">Performance Testing Dashboard</h1>
-          <p className="dashboard-subtitle">Manage and monitor your load tests</p>
         </div>
         <div className="header-right">
           <button className="new-project-button" onClick={handleNewProject}>
@@ -76,9 +75,17 @@ const Dashboard = ({ user, onLogout, onProjectClick }) => {
             New Project
           </button>
           <button className="logout-button" onClick={onLogout}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16,17 21,12 16,7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
             Logout
           </button>
         </div>
+      </div>
+      <div className="dashboard-subtitle-section">
+        <p className="dashboard-subtitle">Manage and monitor your load tests</p>
       </div>
       
       <div className="dashboard-content">

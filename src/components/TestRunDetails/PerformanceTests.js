@@ -225,7 +225,15 @@ const PerformanceTests = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#333" />
                     <XAxis dataKey="time" stroke="#a0a0a0" fontSize={10} />
                     <YAxis stroke="#a0a0a0" fontSize={10} />
-                    <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#ffffff' }} />
+                    <Tooltip 
+                      contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#ffffff' }} 
+                      formatter={(value, name) => {
+                        if (name === 'Error Rate %') {
+                          return [`${Number(value).toFixed(2)}%`, name];
+                        }
+                        return [`${Number(value).toFixed(2)}`, name];
+                      }}
+                    />
                     <Legend />
                     <Area type="monotone" dataKey="users" stackId="1" stroke={testType.color} fill={testType.color} fillOpacity={0.6} name="Users" />
                     <Area type="monotone" dataKey="errorRate" stackId="2" stroke="#ef4444" fill="#ef4444" fillOpacity={0.6} name="Error Rate %" />
@@ -253,7 +261,15 @@ const PerformanceTests = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#333" />
                     <XAxis dataKey="time" stroke="#a0a0a0" fontSize={10} />
                     <YAxis stroke="#a0a0a0" fontSize={10} />
-                    <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#ffffff' }} />
+                    <Tooltip 
+                      contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#ffffff' }} 
+                      formatter={(value, name) => {
+                        if (name === 'Error Rate %' || name === 'Memory Usage %') {
+                          return [`${Number(value).toFixed(2)}%`, name];
+                        }
+                        return [`${Number(value).toFixed(2)}ms`, name];
+                      }}
+                    />
                     <Legend />
                     <Line type="monotone" dataKey="responseTime" stroke={testType.color} strokeWidth={2} name="Response Time (ms)" />
                     <Line type="monotone" dataKey="memoryUsage" stroke="#f59e0b" strokeWidth={2} name="Memory Usage %" />
@@ -268,7 +284,18 @@ const PerformanceTests = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#333" />
                     <XAxis dataKey="servers" stroke="#a0a0a0" fontSize={10} />
                     <YAxis stroke="#a0a0a0" fontSize={10} />
-                    <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#ffffff' }} />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: '#ffffff', 
+                        border: '1px solid #e5e7eb', 
+                        borderRadius: '8px', 
+                        color: '#1f2937',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        fontSize: '14px',
+                        fontWeight: '500'
+                      }} 
+                      formatter={(value, name) => [`${Number(value).toFixed(2)}`, name]}
+                    />
                     <Legend />
                     <Scatter dataKey="maxUsers" fill={testType.color} name="Max Users" />
                     <Scatter dataKey="throughput" fill="#22c55e" name="Throughput" />

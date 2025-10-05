@@ -55,16 +55,16 @@ const SummaryVisualizations = () => {
       const [type, name, requestCount, failureCount, medianResponseTime, avgResponseTime, minResponseTime, maxResponseTime, avgContentSize, requestsPerSec, failuresPerSec, ...percentiles] = line.split(',');
       return {
         type,
-        name: name.replace(/\?.*/, ''), // Remove query parameters for cleaner display
+        name: name, // Keep full endpoint name for better identification
         requestCount: parseInt(requestCount) || 0,
         failureCount: parseInt(failureCount) || 0,
-        medianResponseTime: parseFloat(medianResponseTime) || 0,
-        avgResponseTime: parseFloat(avgResponseTime) || 0,
-        minResponseTime: parseFloat(minResponseTime) || 0,
-        maxResponseTime: parseFloat(maxResponseTime) || 0,
-        requestsPerSec: parseFloat(requestsPerSec) || 0,
-        failuresPerSec: parseFloat(failuresPerSec) || 0,
-        successRate: ((parseInt(requestCount) - parseInt(failureCount)) / parseInt(requestCount) * 100) || 0
+        medianResponseTime: parseFloat((parseFloat(medianResponseTime) || 0).toFixed(2)),
+        avgResponseTime: parseFloat((parseFloat(avgResponseTime) || 0).toFixed(2)),
+        minResponseTime: parseFloat((parseFloat(minResponseTime) || 0).toFixed(2)),
+        maxResponseTime: parseFloat((parseFloat(maxResponseTime) || 0).toFixed(2)),
+        requestsPerSec: parseFloat((parseFloat(requestsPerSec) || 0).toFixed(2)),
+        failuresPerSec: parseFloat((parseFloat(failuresPerSec) || 0).toFixed(2)),
+        successRate: parseFloat((((parseInt(requestCount) - parseInt(failureCount)) / parseInt(requestCount) * 100) || 0).toFixed(2))
       };
     }).filter(item => item.requestCount > 0);
   };
@@ -83,24 +83,30 @@ const SummaryVisualizations = () => {
   };
 
   // Prepare data for different charts
-  const responseTimeData = statsData.map(item => ({
+  const responseTimeData = statsData
+    .filter(item => !item.name.toLowerCase().includes('aggregated'))
+    .map(item => ({
     name: item.name,
-    median: item.medianResponseTime,
-    average: item.avgResponseTime,
-    min: item.minResponseTime,
-    max: item.maxResponseTime
+    median: parseFloat(item.medianResponseTime.toFixed(2)),
+    average: parseFloat(item.avgResponseTime.toFixed(2)),
+    min: parseFloat(item.minResponseTime.toFixed(2)),
+    max: parseFloat(item.maxResponseTime.toFixed(2))
   }));
 
-  const throughputData = statsData.map(item => ({
+  const throughputData = statsData
+    .filter(item => !item.name.toLowerCase().includes('aggregated'))
+    .map(item => ({
     name: item.name,
-    requestsPerSec: item.requestsPerSec,
-    failuresPerSec: item.failuresPerSec
+    requestsPerSec: parseFloat(item.requestsPerSec.toFixed(2)),
+    failuresPerSec: parseFloat(item.failuresPerSec.toFixed(2))
   }));
 
-  const successRateData = statsData.map(item => ({
+  const successRateData = statsData
+    .filter(item => !item.name.toLowerCase().includes('aggregated'))
+    .map(item => ({
     name: item.name,
-    successRate: item.successRate,
-    failureRate: 100 - item.successRate
+    successRate: parseFloat(item.successRate.toFixed(2)),
+    failureRate: parseFloat((100 - item.successRate).toFixed(2))
   }));
 
   const failureBreakdown = failuresData.reduce((acc, item) => {
@@ -113,7 +119,21 @@ const SummaryVisualizations = () => {
     return acc;
   }, []);
 
-  const COLORS = ['#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#3b82f6', '#f97316'];
+  const COLORS = [
+    '#ef4444', // Red
+    '#f97316', // Orange
+    '#eab308', // Yellow
+    '#22c55e', // Green
+    '#06b6d4', // Cyan
+    '#3b82f6', // Blue
+    '#8b5cf6', // Purple
+    '#ec4899', // Pink
+    '#84cc16', // Lime
+    '#f59e0b', // Amber
+    '#10b981', // Emerald
+    '#6366f1'  // Indigo
+  ];
+
 
   if (loading) {
     return (
@@ -156,7 +176,7 @@ const SummaryVisualizations = () => {
           <div className="card-icon">⚡</div>
           <div className="card-content">
             <h3>Average Speed</h3>
-            <p className="card-value">{Math.round(statsData.reduce((sum, item) => sum + item.avgResponseTime, 0) / statsData.length)}ms</p>
+            <p className="card-value">{(statsData.reduce((sum, item) => sum + item.avgResponseTime, 0) / statsData.length).toFixed(2)}ms</p>
             <p className="card-description">How fast your API responds</p>
           </div>
         </div>
@@ -164,8 +184,47 @@ const SummaryVisualizations = () => {
           <div className="card-icon">🎯</div>
           <div className="card-content">
             <h3>Reliability</h3>
-            <p className="card-value">{Math.round(statsData.reduce((sum, item) => sum + item.successRate, 0) / statsData.length)}%</p>
+            <p className="card-value">{(statsData.reduce((sum, item) => sum + item.successRate, 0) / statsData.length).toFixed(2)}%</p>
             <p className="card-description">How often your API works correctly</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Performance Insights */}
+      <div className="insights-section">
+        <h3 className="insights-title">💡 Key Insights</h3>
+        <div className="insights-grid">
+          <div className="insight-card">
+            <div className="insight-icon">🏆</div>
+            <div className="insight-content">
+              <h4>Best Performing API</h4>
+              <p>{statsData.length > 0 ? statsData.reduce((best, current) => 
+                current.successRate > best.successRate ? current : best
+              ).name : 'N/A'}</p>
+            </div>
+          </div>
+          <div className="insight-card">
+            <div className="insight-icon">⚠️</div>
+            <div className="insight-content">
+              <h4>Needs Attention</h4>
+              <p>{statsData.length > 0 ? statsData.reduce((worst, current) => 
+                current.successRate < worst.successRate ? current : worst
+              ).name : 'N/A'}</p>
+            </div>
+          </div>
+          <div className="insight-card">
+            <div className="insight-icon">⚡</div>
+            <div className="insight-content">
+              <h4>Fastest Response</h4>
+              <p>{Math.min(...statsData.map(item => item.avgResponseTime)).toFixed(2)}ms</p>
+            </div>
+          </div>
+          <div className="insight-card">
+            <div className="insight-icon">📈</div>
+            <div className="insight-content">
+              <h4>Total Throughput</h4>
+              <p>{statsData.reduce((sum, item) => sum + item.requestsPerSec, 0).toFixed(2)} req/s</p>
+            </div>
           </div>
         </div>
       </div>
@@ -182,7 +241,7 @@ const SummaryVisualizations = () => {
             <LineChart data={responseTimeData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis dataKey="name" stroke="#a0a0a0" fontSize={12} />
-              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Time (ms)', angle: -90, position: 'insideLeft' }} />
+              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Time (ms)', angle: -90, position: 'insideLeft' }} tickFormatter={(value) => value.toFixed(2)} />
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: '#1a1a1a', 
@@ -190,7 +249,7 @@ const SummaryVisualizations = () => {
                   borderRadius: '8px',
                   color: '#ffffff'
                 }} 
-                formatter={(value, name) => [`${value}ms`, name]}
+                formatter={(value, name) => [`${Number(value).toFixed(2)}ms`, name]}
               />
               <Legend />
               <Line type="monotone" dataKey="median" stroke="#8b5cf6" strokeWidth={3} name="Typical Speed" dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 4 }} />
@@ -211,7 +270,7 @@ const SummaryVisualizations = () => {
             <BarChart data={throughputData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis dataKey="name" stroke="#a0a0a0" fontSize={12} />
-              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Requests per second', angle: -90, position: 'insideLeft' }} />
+              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Requests per second', angle: -90, position: 'insideLeft' }} tickFormatter={(value) => value.toFixed(2)} />
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: '#1a1a1a', 
@@ -227,18 +286,22 @@ const SummaryVisualizations = () => {
             </BarChart>
           </ResponsiveContainer>
         </div>
+        </div>
 
+      {/* Additional Charts Row */}
+      <div className="charts-row">
         {/* Success Rate Chart */}
-        <div className="chart-container">
+        <div className="chart-container reliability-chart">
           <div className="chart-header">
             <h3 className="chart-title">✅ API Reliability Score</h3>
             <p className="chart-description">How reliable each API endpoint is (higher is better)</p>
           </div>
+          <div className="chart-content">
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={successRateData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis dataKey="name" stroke="#a0a0a0" fontSize={12} />
-              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Reliability %', angle: -90, position: 'insideLeft' }} />
+              <YAxis stroke="#a0a0a0" fontSize={12} label={{ value: 'Reliability %', angle: -90, position: 'insideLeft' }} tickFormatter={(value) => value.toFixed(2)} />
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: '#1a1a1a', 
@@ -246,13 +309,14 @@ const SummaryVisualizations = () => {
                   borderRadius: '8px',
                   color: '#ffffff'
                 }} 
-                formatter={(value, name) => [`${value.toFixed(1)}%`, name]}
+                  formatter={(value, name) => [`${Number(value).toFixed(2)}%`, name]}
               />
               <Legend />
               <Area type="monotone" dataKey="successRate" stackId="1" stroke="#22c55e" fill="#22c55e" fillOpacity={0.7} name="Working Correctly" />
               <Area type="monotone" dataKey="failureRate" stackId="1" stroke="#ef4444" fill="#ef4444" fillOpacity={0.7} name="Having Issues" />
             </AreaChart>
           </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Failure Breakdown */}
@@ -268,8 +332,7 @@ const SummaryVisualizations = () => {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ error, percent }) => `${error.substring(0, 15)}... ${(percent * 100).toFixed(0)}%`}
-                outerRadius={80}
+                outerRadius={100}
                 fill="#8884d8"
                 dataKey="occurrences"
               >
@@ -279,15 +342,36 @@ const SummaryVisualizations = () => {
               </Pie>
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: '#1a1a1a', 
-                  border: '1px solid #333',
+                  backgroundColor: '#ffffff', 
+                  border: '1px solid #e5e7eb',
                   borderRadius: '8px',
-                  color: '#ffffff'
+                  color: '#1f2937',
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                  fontSize: '14px',
+                  fontWeight: '500'
                 }} 
-                formatter={(value, name, props) => [`${value} times`, props.payload.error.substring(0, 30) + '...']}
+                formatter={(value, name, props) => [`${Number(value).toFixed(2)} times`, props.payload.error.substring(0, 30) + '...']}
               />
             </PieChart>
           </ResponsiveContainer>
+          
+          {/* Custom Legend */}
+          <div className="pie-chart-legend">
+            {failureBreakdown.map((entry, index) => (
+              <div key={index} className="legend-item">
+                <div 
+                  className="legend-color" 
+                  style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                ></div>
+                <div className="legend-text">
+                  <span className="legend-label">{entry.error}</span>
+                  <span className="legend-percentage">
+                    {parseFloat(((entry.occurrences / failureBreakdown.reduce((sum, item) => sum + item.occurrences, 0)) * 100).toFixed(2))}%
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -307,21 +391,33 @@ const SummaryVisualizations = () => {
                 <th>✅ Success Rate</th>
                 <th>⚡ Avg Speed</th>
                 <th>🚀 Calls/sec</th>
+                <th>📊 SLA Status</th>
               </tr>
             </thead>
             <tbody>
-              {statsData.map((item, index) => (
+              {statsData.filter(item => !item.name.toLowerCase().includes('aggregated')).map((item, index) => (
                 <tr key={index}>
-                  <td className="endpoint-name">{item.name}</td>
-                  <td className="number-cell">{item.requestCount.toLocaleString()}</td>
+                  <td className="endpoint-name">
+                    {item.name}
+                  </td>
+                  <td className={`number-cell ${item.requestCount < 3 ? 'low-calls' : item.requestCount < 15 ? 'medium-calls' : 'high-calls'}`}>
+                    {item.requestCount.toLocaleString()}
+                  </td>
                   <td className={`number-cell ${item.failureCount > 0 ? 'failure-count' : 'success-count'}`}>
                     {item.failureCount.toLocaleString()}
                   </td>
-                  <td className={`number-cell ${item.successRate < 90 ? 'low-success' : 'high-success'}`}>
-                    {item.successRate.toFixed(1)}%
+                  <td className={`number-cell ${item.successRate < 80 ? 'low-success' : item.successRate < 95 ? 'medium-success' : 'high-success'}`}>
+                    {item.successRate.toFixed(2)}%
                   </td>
-                  <td className="number-cell">{Math.round(item.avgResponseTime)}ms</td>
-                  <td className="number-cell">{item.requestsPerSec.toFixed(2)}</td>
+                  <td className={`number-cell ${item.avgResponseTime > 8000 ? 'slow-speed' : item.avgResponseTime > 3000 ? 'medium-speed' : 'fast-speed'}`}>
+                    {item.avgResponseTime.toFixed(2)}ms
+                  </td>
+                  <td className={`number-cell ${item.requestsPerSec < 0.1 ? 'low-throughput' : item.requestsPerSec < 0.3 ? 'medium-throughput' : 'high-throughput'}`}>
+                    {item.requestsPerSec.toFixed(2)}
+                  </td>
+                  <td className={`sla-status ${item.successRate >= 95 && item.avgResponseTime <= 5000 ? 'sla-met' : 'sla-not-met'}`}>
+                    {item.successRate >= 95 && item.avgResponseTime <= 5000 ? 'MET' : 'NOT MET'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -329,44 +425,6 @@ const SummaryVisualizations = () => {
         </div>
       </div>
 
-      {/* Performance Insights */}
-      <div className="insights-section">
-        <h3 className="insights-title">💡 Key Insights</h3>
-        <div className="insights-grid">
-          <div className="insight-card">
-            <div className="insight-icon">🏆</div>
-            <div className="insight-content">
-              <h4>Best Performing API</h4>
-              <p>{statsData.reduce((best, current) => 
-                current.successRate > best.successRate ? current : best
-              ).name}</p>
-            </div>
-          </div>
-          <div className="insight-card">
-            <div className="insight-icon">⚠️</div>
-            <div className="insight-content">
-              <h4>Needs Attention</h4>
-              <p>{statsData.reduce((worst, current) => 
-                current.successRate < worst.successRate ? current : worst
-              ).name}</p>
-            </div>
-          </div>
-          <div className="insight-card">
-            <div className="insight-icon">⚡</div>
-            <div className="insight-content">
-              <h4>Fastest Response</h4>
-              <p>{Math.round(Math.min(...statsData.map(item => item.avgResponseTime)))}ms</p>
-            </div>
-          </div>
-          <div className="insight-card">
-            <div className="insight-icon">🐌</div>
-            <div className="insight-content">
-              <h4>Slowest Response</h4>
-              <p>{Math.round(Math.max(...statsData.map(item => item.avgResponseTime)))}ms</p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

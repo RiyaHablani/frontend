@@ -67,12 +67,14 @@ function App() {
           project={selectedProject} 
           onBack={handleBackToDashboard} 
           onTestRunClick={handleTestRunClick}
+          onLogout={handleLogout}
         />
       )}
       {currentPage === 'test-run-details' && selectedTestRun && (
         <TestRunDetails 
           testRun={selectedTestRun} 
-          onBack={handleBackToProjectDetails} 
+          onBack={handleBackToProjectDetails}
+          onLogout={handleLogout}
         />
       )}
     </div>

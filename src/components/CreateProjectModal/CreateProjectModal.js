@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './CreateProjectModal.css';
 
 const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
@@ -11,17 +11,51 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
     requestsPerSecond: '50',
     maxAvgResponseTime: '400',
     maxErrorRate: '5',
-    percentileResponseTime: '1000',
-    authType: 'bearer',
-    bearerToken: '',
-    email: '',
-    password: '',
     seedDataRules: ''
   });
 
+  const [selectedTestTypes, setSelectedTestTypes] = useState([]);
+  const [endpointThresholds, setEndpointThresholds] = useState([]);
+  const [apiEndpoints, setApiEndpoints] = useState([]);
+
+  const testTypes = [
+    { id: 'load', name: 'Load', description: 'Test normal expected load' },
+    { id: 'scalability', name: 'Scalability', description: 'Test system scaling capabilities' },
+    { id: 'volume', name: 'Volume', description: 'Test with large amounts of data' },
+    { id: 'endurance', name: 'Endurance', description: 'Test system stability over time' },
+    { id: 'spike', name: 'Spike', description: 'Test sudden load increases' },
+    { id: 'stress', name: 'Stress', description: 'Test beyond normal capacity' }
+  ];
+
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [uploadedOpenApiFile, setUploadedOpenApiFile] = useState(null);
 
   const [activeTab, setActiveTab] = useState('upload');
+
+  // Fetch API endpoints from db.json
+  useEffect(() => {
+    const fetchApiEndpoints = async () => {
+      try {
+        const response = await fetch('/db.json');
+        const data = await response.json();
+        setApiEndpoints(data.apiEndpoints || []);
+      } catch (error) {
+        console.error('Error fetching API endpoints:', error);
+      }
+    };
+
+    fetchApiEndpoints();
+  }, []);
+
+  // Handle tab switching
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    // Don't clear any data when switching tabs - let user keep both options
+  };
+
+  // Check if required fields are filled
+  const isFormReady = formData.projectName.trim() !== '' && (formData.openApiSpec.trim() !== '' || uploadedOpenApiFile !== null);
+  
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -31,19 +65,62 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
     }));
   };
 
+  const handleTestTypeChange = (testTypeId) => {
+    setSelectedTestTypes(prev => 
+      prev.includes(testTypeId) 
+        ? prev.filter(id => id !== testTypeId)
+        : [...prev, testTypeId]
+    );
+  };
+
+  const addEndpointThreshold = () => {
+    const newThreshold = {
+      id: Date.now(), // Simple ID generation
+      endpointId: '',
+      maxAvgResponseTime: '',
+      maxErrorRate: ''
+    };
+    setEndpointThresholds(prev => [...prev, newThreshold]);
+  };
+
+  const removeEndpointThreshold = (id) => {
+    setEndpointThresholds(prev => prev.filter(threshold => threshold.id !== id));
+  };
+
+  const updateEndpointThreshold = (id, field, value) => {
+    setEndpointThresholds(prev => 
+      prev.map(threshold => 
+        threshold.id === id 
+          ? { ...threshold, [field]: value }
+          : threshold
+      )
+    );
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onCreateProject(formData);
+    
+    // Prepare the project data with the appropriate OpenAPI spec
+    // Prioritize uploaded file over pasted content
+    const projectData = {
+      ...formData,
+      openApiSpec: uploadedOpenApiFile ? uploadedOpenApiFile.name : formData.openApiSpec,
+      uploadedFile: uploadedOpenApiFile,
+      hasUploadedFile: !!uploadedOpenApiFile,
+      hasPastedContent: !!formData.openApiSpec.trim(),
+      selectedTestTypes: selectedTestTypes,
+      endpointThresholds: endpointThresholds
+    };
+    
+    onCreateProject(projectData);
     onClose();
   };
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData(prev => ({
-        ...prev,
-        openApiSpec: file.name
-      }));
+      setUploadedOpenApiFile(file);
+      // Don't clear pasted content - let user have both options
     }
   };
 
@@ -102,7 +179,7 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
 
         <form className="modal-form" onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Project Name</label>
+            <label className="form-label">Project Name <span className="required-asterisk">*</span></label>
             <input
               type="text"
               name="projectName"
@@ -114,19 +191,19 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">OpenAPI Spec</label>
+            <label className="form-label">OpenAPI Spec <span className="required-asterisk">*</span></label>
             <div className="tabs-container">
               <button
                 type="button"
                 className={`tab-button ${activeTab === 'upload' ? 'active' : ''}`}
-                onClick={() => setActiveTab('upload')}
+                onClick={() => handleTabChange('upload')}
               >
                 Upload File
               </button>
               <button
                 type="button"
                 className={`tab-button ${activeTab === 'paste' ? 'active' : ''}`}
-                onClick={() => setActiveTab('paste')}
+                onClick={() => handleTabChange('paste')}
               >
                 Paste Data
               </button>
@@ -142,17 +219,39 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
                   className="file-input"
                 />
                 <label htmlFor="openapi-upload" className="upload-label">
-                  <div className="upload-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="7,10 12,15 17,10"></polyline>
-                      <line x1="12" y1="15" x2="12" y2="3"></line>
-                    </svg>
-                  </div>
-                  <div className="upload-text">
-                    <p>Click to upload or drag and drop</p>
-                    <p className="upload-subtext">JSON, YAML up to 10MB</p>
-                  </div>
+                  {uploadedOpenApiFile ? (
+                    <div className="uploaded-file-display">
+                      <div className="upload-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                          <polyline points="14,2 14,8 20,8"></polyline>
+                          <line x1="16" y1="13" x2="8" y2="13"></line>
+                          <line x1="16" y1="17" x2="8" y2="17"></line>
+                          <polyline points="10,9 9,9 8,9"></polyline>
+                        </svg>
+                      </div>
+                      <div className="upload-text">
+                        <p className="uploaded-filename">{uploadedOpenApiFile.name}</p>
+                        <p className="upload-subtext">
+                          {formData.openApiSpec.trim() ? 'File uploaded (pasted content also available)' : 'Click to change file'}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="upload-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="7,10 12,15 17,10"></polyline>
+                          <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                      </div>
+                      <div className="upload-text">
+                        <p>Click to upload or drag and drop</p>
+                        <p className="upload-subtext">JSON, YAML up to 10MB</p>
+                      </div>
+                    </>
+                  )}
                 </label>
               </div>
             ) : (
@@ -167,8 +266,10 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
             )}
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Load Profile</label>
+          {isFormReady && (
+            <>
+              <div className="form-group">
+                <label className="form-label">Load Profile</label>
             <div className="radio-group">
               <label className="radio-option">
                 <input
@@ -255,98 +356,130 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Thresholds</label>
-            <div className="thresholds-container">
-              <div className="threshold-input">
-                <label className="threshold-label">Max Avg Response Time [ms]</label>
-                <input
-                  type="number"
-                  name="maxAvgResponseTime"
-                  value={formData.maxAvgResponseTime}
-                  onChange={handleInputChange}
-                  className="form-input"
-                />
-              </div>
-              <div className="threshold-input">
-                <label className="threshold-label">Max Error Rate (%)</label>
-                <input
-                  type="number"
-                  name="maxErrorRate"
-                  value={formData.maxErrorRate}
-                  onChange={handleInputChange}
-                  className="form-input"
-                />
-              </div>
-              <div className="threshold-input">
-                <label className="threshold-label">95th Percentile Response Time [ms]</label>
-                <input
-                  type="number"
-                  name="percentileResponseTime"
-                  value={formData.percentileResponseTime}
-                  onChange={handleInputChange}
-                  className="form-input"
-                />
-              </div>
+            <label className="form-label">Type of Tests to Perform</label>
+            <div className="test-types-container">
+              {testTypes.map((testType) => (
+                <label key={testType.id} className="test-type-option">
+                  <input
+                    type="checkbox"
+                    checked={selectedTestTypes.includes(testType.id)}
+                    onChange={() => handleTestTypeChange(testType.id)}
+                    className="test-type-checkbox"
+                  />
+                  <span className="test-type-custom-checkbox"></span>
+                  <div className="test-type-content">
+                    <span className="test-type-name">{testType.name}</span>
+                    <span className="test-type-description">{testType.description}</span>
+                  </div>
+                </label>
+              ))}
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Authentication</label>
-            <div className="auth-type-selector">
-              <label className="auth-option">
-                <input
-                  type="radio"
-                  name="authType"
-                  value="bearer"
-                  checked={formData.authType === 'bearer'}
-                  onChange={handleInputChange}
-                />
-                <span className="radio-custom"></span>
-                <span className="auth-option-text">Bearer Token</span>
-              </label>
-              <label className="auth-option">
-                <input
-                  type="radio"
-                  name="authType"
-                  value="credentials"
-                  checked={formData.authType === 'credentials'}
-                  onChange={handleInputChange}
-                />
-                <span className="radio-custom"></span>
-                <span className="auth-option-text">Email & Password</span>
-              </label>
-            </div>
+            <label className="form-label">Thresholds</label>
             
-            {formData.authType === 'bearer' ? (
-              <input
-                type="text"
-                name="bearerToken"
-                value={formData.bearerToken}
-                onChange={handleInputChange}
-                className="form-input"
-                placeholder="Bearer Token"
-              />
-            ) : (
-              <div className="credentials-container">
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="form-input"
-                  placeholder="Email"
-                />
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className="form-input"
-                  placeholder="Password"
-                />
+            {/* Global Thresholds */}
+            <div className="threshold-section">
+              <h4 className="threshold-section-title">Global</h4>
+              <div className="thresholds-container">
+                <div className="threshold-input">
+                  <label className="threshold-label">Max Avg Response Time [ms]</label>
+                  <input
+                    type="number"
+                    name="maxAvgResponseTime"
+                    value={formData.maxAvgResponseTime}
+                    onChange={handleInputChange}
+                    className="form-input"
+                  />
+                </div>
+                <div className="threshold-input">
+                  <label className="threshold-label">Max Error Rate (%)</label>
+                  <input
+                    type="number"
+                    name="maxErrorRate"
+                    value={formData.maxErrorRate}
+                    onChange={handleInputChange}
+                    className="form-input"
+                  />
+                </div>
               </div>
-            )}
+            </div>
+
+            {/* Endpoint Level Thresholds */}
+            <div className="threshold-section">
+              <div className="threshold-section-header">
+                <h4 className="threshold-section-title">Add endpoint level Threshold</h4>
+                <button
+                  type="button"
+                  onClick={addEndpointThreshold}
+                  className="add-endpoint-threshold-btn"
+                >
+                  + Add Endpoint Threshold
+                </button>
+              </div>
+              
+              {endpointThresholds.map((threshold) => (
+                <div key={threshold.id} className="endpoint-threshold-item">
+                  <div className="endpoint-threshold-row">
+                    <div className="endpoint-selector">
+                      <label className="endpoint-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                        Select Endpoint
+                      </label>
+                      <select
+                        value={threshold.endpointId}
+                        onChange={(e) => updateEndpointThreshold(threshold.id, 'endpointId', e.target.value)}
+                        className="endpoint-select"
+                      >
+                        <option value="">Choose an endpoint...</option>
+                        {apiEndpoints.map((endpoint) => (
+                          <option key={endpoint.id} value={endpoint.id}>
+                            {endpoint.method} {endpoint.path}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    
+                    <div className="endpoint-threshold-inputs">
+                      <div className="endpoint-threshold-input">
+                        <label className="threshold-label">Max Avg Response Time [ms]</label>
+                        <input
+                          type="number"
+                          value={threshold.maxAvgResponseTime}
+                          onChange={(e) => updateEndpointThreshold(threshold.id, 'maxAvgResponseTime', e.target.value)}
+                          className="form-input"
+                          placeholder="400"
+                        />
+                      </div>
+                      <div className="endpoint-threshold-input">
+                        <label className="threshold-label">Max Error Rate (%)</label>
+                        <input
+                          type="number"
+                          value={threshold.maxErrorRate}
+                          onChange={(e) => updateEndpointThreshold(threshold.id, 'maxErrorRate', e.target.value)}
+                          className="form-input"
+                          placeholder="5"
+                        />
+                      </div>
+                    </div>
+                    
+                    <button
+                      type="button"
+                      onClick={() => removeEndpointThreshold(threshold.id)}
+                      className="remove-endpoint-threshold-btn"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+
 
           <div className="form-group">
             <label className="form-label">Seed/Test Data</label>
@@ -417,6 +550,8 @@ const CreateProjectModal = ({ isOpen, onClose, onCreateProject }) => {
               </div>
             </div>
           </div>
+            </>
+          )}
 
           <div className="modal-actions">
             <button type="button" className="cancel-button" onClick={onClose}>
